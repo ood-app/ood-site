@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="O:OD">
+  <!-- design/brand/ood-wordmark.svg의 첫 O와 콜론("O:")을 작은 크기용 굵기(획 40, 점 반지름 32)로 그린 것. 폭 48(75%)로 가운데 놓는다. -->
+  <rect width="64" height="64" rx="16" fill="#0B0C0E" />
+  <g transform="translate(8 14.74) scale(0.141489)">
+    <circle cx="122" cy="122" r="102" fill="none" stroke="#EDE7DD" stroke-width="40" />
+    <circle cx="307.25" cy="70.75" r="32" fill="#D96E3A" />
+    <circle cx="307.25" cy="173.25" r="32" fill="#EDE7DD" />
+  </g>
+</svg>

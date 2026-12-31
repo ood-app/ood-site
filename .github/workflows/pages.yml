@@ -1,0 +1,70 @@
+name: Deploy O:OD Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "tools/site/check_site.py"
+      - ".github/workflows/pages.yml"
+  pull_request:
+    paths:
+      - "site/**"
+      - "tools/site/check_site.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('pages-check-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Validate public site safety and required files
+        run: python3 tools/site/check_site.py
+
+      - name: Check the page scripts parse
+        run: |
+          cp site/app.js "$RUNNER_TEMP/app.mjs"
+          cp site/scene.js "$RUNNER_TEMP/scene.mjs"
+          cp site/device.js "$RUNNER_TEMP/device.mjs"
+          node --check "$RUNNER_TEMP/app.mjs"
+          node --check "$RUNNER_TEMP/scene.mjs"
+          node --check "$RUNNER_TEMP/device.mjs"
+
+      - name: Stage public files
+        if: github.event_name != 'pull_request'
+        run: |
+          mkdir -p "$RUNNER_TEMP/ood-site"
+          cp -R site/. "$RUNNER_TEMP/ood-site/"
+          touch "$RUNNER_TEMP/ood-site/.nojekyll"
+
+      - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a339c27f5614fb0b # v4
+        if: github.event_name != 'pull_request'
+        with:
+          path: ${{ runner.temp }}/ood-site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

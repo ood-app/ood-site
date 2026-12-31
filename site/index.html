@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko" class="no-js">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>O:OD — 오늘 날씨에 딱 맞았던 내 옷차림</title>
+  <meta name="description" content="평소처럼 찍어 둔 사진에서 내 착장을 알아서 모으고, 비슷한 날씨가 오면 그때 입고 좋았던 옷을 아침에 알려 주는 앱 O:OD(오늘의 OOTD). 2027년 2월 중순, iOS와 Android로 열어요." />
+  <meta name="theme-color" content="#0B0C0E" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="ood-api-base" content="https://ood-api-eqllm7giba-du.a.run.app" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="O:OD — 오늘 날씨에 딱 맞았던 내 옷차림" />
+  <meta property="og:description" content="찍기만 하면 모이고, 밤에 한 번 누르면, 비슷한 날 아침에 알려 줘요." />
+  <meta property="og:url" content="https://ood.jgoneit.dev/" />
+  <meta property="og:image" content="https://ood.jgoneit.dev/assets/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="preload" href="./assets/fonts/Jost-Variable.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#collect">본문으로 건너뛰기</a>
+
+  <!-- 3D 무대. 글은 전부 아래 HTML에 있고, 이 캔버스는 그 뒤에서 스크롤을 따라 움직이는 그림이다. -->
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="veil" aria-hidden="true"></div>
+
+  <header class="top">
+    <a class="logo" href="./" aria-label="O:OD 홈">
+      <svg viewBox="0 0 860 244" role="img" aria-label="O:OD">
+        <circle cx="122" cy="122" r="108.5" fill="none" stroke="currentColor" stroke-width="27" />
+        <circle cx="307.25" cy="70.75" r="27.5" fill="#D96E3A" />
+        <circle cx="307.25" cy="173.25" r="27.5" fill="currentColor" />
+        <circle cx="492.5" cy="122" r="108.5" fill="none" stroke="currentColor" stroke-width="27" />
+        <path fill="currentColor" d="M661 3.5H741.5A118.5 118.5 0 0 1 741.5 240.5H661A7 7 0 0 1 654 233.5V10.5A7 7 0 0 1 661 3.5ZM680 29.5V214.5H741.5A92.5 92.5 0 0 0 741.5 29.5Z" />
+      </svg>
+    </a>
+    <nav class="top-nav" aria-label="이 페이지에서 이동">
+      <a href="#collect">하루</a>
+      <a href="#wardrobe">옷장</a>
+      <a href="#app">앱</a>
+      <a href="#privacy">원칙</a>
+    </nav>
+    <button type="button" class="status-pill status-pill--cta" data-open-notify aria-haspopup="dialog">
+      <i aria-hidden="true"></i><span data-notify-pill>2027년 2월 오픈 · 알림 신청</span>
+    </button>
+  </header>
+
+  <nav class="rail" aria-hidden="true">
+    <a href="#hero" tabindex="-1" data-label="처음"><i></i></a>
+    <a href="#collect" tabindex="-1" data-label="낮"><i></i></a>
+    <a href="#night" tabindex="-1" data-label="밤"><i></i></a>
+    <a href="#morning" tabindex="-1" data-label="아침"><i></i></a>
+    <a href="#wardrobe" tabindex="-1" data-label="옷장"><i></i></a>
+    <a href="#app" tabindex="-1" data-label="앱"><i></i></a>
+    <a href="#privacy" tabindex="-1" data-label="원칙"><i></i></a>
+    <a href="#end" tabindex="-1" data-label="오픈"><i></i></a>
+  </nav>
+
+  <main>
+    <!-- 0 · 첫 화면 -->
+    <section class="chapter chapter--hero" id="hero" data-chapter="hero">
+      <div class="pin">
+        <div class="panel">
+          <p class="eyebrow">오늘의 OOTD · iOS · Android</p>
+          <h1>오늘 같은 날,<br />딱 좋았던 <br />내 옷차림</h1>
+          <p class="lede">평소처럼 찍어 둔 사진에서 내 착장을 알아서 모으고, 비슷한 날씨가 오면 그때 입고 좋았던 옷을 아침에 알려 줘요.</p>
+          <ol class="day" aria-label="하루의 흐름">
+            <li><a href="#collect"><span class="day-when">낮</span><b>찍기만 하면</b>착장을 알아서 모아요</a></li>
+            <li><a href="#night"><span class="day-when">밤 22:30</span><b>알림에서 한 번</b>오늘 옷이 어땠는지 답해요</a></li>
+            <li><a href="#morning"><span class="day-when">아침 07:30</span><b>비슷한 날이 오면</b>좋았던 옷을 알려 줘요</a></li>
+          </ol>
+          <p class="more"><a href="#wardrobe">기온으로 찾는 옷장</a><a href="#app">앱 화면</a><a href="#privacy">사진은 폰에 남아요</a><a href="#end" data-open-notify role="button" aria-haspopup="dialog">출시 알림 받기</a></p>
+          <p class="cue"><span class="cue-line" aria-hidden="true"></span>하루를 따라 내려가 보세요</p>
+        </div>
+        <figure class="poster" aria-hidden="true"><img src="./assets/posters/hero.jpg" alt="" loading="eager" decoding="async" /></figure>
+      </div>
+    </section>
+
+    <!-- 1 · 낮 -->
+    <section class="chapter" id="collect" data-chapter="collect">
+      <div class="pin">
+        <div class="panel">
+          <p class="tag">낮</p>
+          <h2>평소처럼<br />찍기만 하세요</h2>
+          <p class="body">옷장을 하나하나 등록하거나 매일 인증샷을 찍을 필요가 없어요. 갤러리에 쌓이는 사진을 살펴서 착장이 찍힌 사진을 옷장에 모으고, 헷갈리는 사진만 한 번 물어봐요.</p>
+          <ul class="facts">
+            <li><b>등록할 것이 없어요</b>새 사진이 생기면 알아서 살펴봐요</li>
+            <li><b>그날의 기온이 함께 남아요</b>카드의 03.12 · 9°는 3월 12일 출근길이 9°였다는 뜻이에요</li>
+          </ul>
+        </div>
+        <figure class="poster" aria-hidden="true"><img src="./assets/posters/collect.jpg" alt="" loading="lazy" decoding="async" /></figure>
+      </div>
+    </section>
+
+    <!-- 2 · 밤 -->
+    <section class="chapter" id="night" data-chapter="night">
+      <div class="pin">
+        <div class="panel">
+          <p class="tag"><span class="clock">22<span class="colon" aria-hidden="true"><i></i><i></i></span><span class="sr">:</span>30</span> 밤</p>
+          <h2>하루 끝에<br />한 번만 눌러요</h2>
+          <p class="body">오늘 입은 옷이 어땠는지 알림으로 물어봐요. 앱을 열지 않고 알림에서 바로 답해요. 답이 쌓일수록 추천이 남들 기준이 아니라 내 체감에 맞춰져요.</p>
+
+          <div class="notice" role="group" aria-labelledby="ask-title">
+            <div class="notice-head">
+              <span class="notice-app" aria-hidden="true"><i></i><i></i></span>
+              <span>O:OD</span><span class="notice-time">22:30</span>
+            </div>
+            <p class="notice-title" id="ask-title">오늘 옷, 어때요?</p>
+            <p class="notice-sub">오늘 9° → 낮 16°였어요. 한 번만 눌러 알려 주세요.</p>
+            <div class="feel" data-feel>
+              <button type="button" data-vote="cold" aria-pressed="false"><i class="dot dot--cold" aria-hidden="true"></i>추워요</button>
+              <button type="button" data-vote="ok" aria-pressed="false"><i class="dot dot--ok" aria-hidden="true"></i>좋아요</button>
+              <button type="button" data-vote="hot" aria-pressed="false"><i class="dot dot--hot" aria-hidden="true"></i>더워요</button>
+            </div>
+            <p class="notice-reply" data-reply aria-live="polite"></p>
+          </div>
+          <p class="fine"><span class="press-hint" data-night-note aria-live="polite">직접 눌러 보세요. 답에 따라 다음 아침이 달라져요.</span> 알림 속 기온은 예시예요.</p>
+        </div>
+        <figure class="poster" aria-hidden="true"><img src="./assets/posters/night.jpg" alt="" loading="lazy" decoding="async" /></figure>
+      </div>
+    </section>
+
+    <!-- 3 · 아침 -->
+    <section class="chapter" id="morning" data-chapter="morning">
+      <div class="pin">
+        <div class="panel">
+          <p class="tag"><span class="clock">07<span class="colon" aria-hidden="true"><i></i><i></i></span><span class="sr">:</span>30</span> 아침</p>
+          <h2>비슷한 날이 오면<br />먼저 알려 줘요</h2>
+          <p class="body">출근길 기온이 비슷했던 날에 입은 옷을 찾아, 좋았던 옷부터 보여 줘요. 일교차가 크거나 비가 오는 날에는 겉옷을 걸쳤던 날을, 바람이 센 날에는 바람을 막는 겉옷을 입었던 날을 더 앞에 둬요.</p>
+
+          <div class="notice notice--morning">
+            <div class="notice-head">
+              <span class="notice-app" aria-hidden="true"><i></i><i></i></span>
+              <span>O:OD</span><span class="notice-time">07:30</span>
+            </div>
+            <p class="notice-title" data-morning-title>오늘 9° → 낮 16°, 이렇게 입었었어요</p>
+            <p class="notice-sub" data-morning-body>3월 12일(9.0°C) 트렌치코트를 입었어요.</p>
+          </div>
+          <p class="fine"><span data-morning-sub aria-live="polite">밤에 고른 답이 다음 비슷한 날 아침에 이렇게 돌아와요.</span> 알림 속 날짜·기온·옷은 예시예요.</p>
+        </div>
+        <figure class="poster" aria-hidden="true"><img src="./assets/posters/morning-ok.jpg" alt="" loading="lazy" decoding="async" data-morning-poster /></figure>
+      </div>
+    </section>
+
+    <!-- 4 · 옷장 -->
+    <section class="chapter chapter--long" id="wardrobe" data-chapter="wardrobe">
+      <div class="pin">
+        <div class="panel">
+          <p class="tag">옷장</p>
+          <h2>기온으로 찾는<br />내 옷장</h2>
+          <p class="body">옷장에서 기온을 고르면 그 기온과 비슷한 날에 입은 옷이 앞으로 와요. 추위를 타면 더 추운 날 쪽을 넓게 보는 식으로, 비슷한 날의 범위는 내 체감을 따라요.</p>
+
+          <div class="dial">
+            <output class="dial-temp" for="temp" data-temp-out><span data-temp-num>14</span><sup>°</sup></output>
+            <p class="dial-name" data-temp-name aria-live="polite">9월 30일(14°)에 입은 가디건</p>
+            <label class="sr" for="temp">기온 고르기 (영하 5도에서 30도)</label>
+            <input id="temp" type="range" min="-5" max="30" step="1" value="14" data-temp />
+            <div class="dial-scale" aria-hidden="true"><span style="--p: 0">-5°</span><span style="--p: 0.2857">5°</span><span style="--p: 0.5714">15°</span><span style="--p: 0.8571">25°</span></div>
+            <p class="fine">눈금자를 직접 움직여 보세요.<span class="keys"> 화살표 키로도 돼요.</span></p>
+          </div>
+        </div>
+        <figure class="poster" aria-hidden="true"><img src="./assets/posters/wardrobe.jpg" alt="" loading="lazy" decoding="async" /></figure>
+      </div>
+    </section>
+
+    <!-- 5 · 원칙 -->
+    <section class="chapter chapter--long" id="app" data-chapter="app">
+      <div class="pin">
+        <div class="panel">
+          <p class="tag">앱</p>
+          <h2>열어 보면<br />탭은 둘뿐이에요</h2>
+          <p class="body">알림만으로도 쓸 수 있어요. 열어 보고 싶은 날에는 오늘과 옷장, 두 탭이 있어요.</p>
+          <ol class="screens" data-screens>
+            <li><button type="button" disabled><b>오늘</b>지금 날씨와 이런 날 입었던 옷</button></li>
+            <li><button type="button" disabled><b>옷장</b>사진에서 모은 내 착장을 기온으로 찾아요</button></li>
+            <li><button type="button" disabled><b>그날의 착장</b>옷을 누르면 그날의 출근 · 낮 · 퇴근 기온과 체감이 보여요</button></li>
+          </ol>
+          <p class="fine">개발 중인 앱의 화면이에요. 화면 속 착장은 사진이 아니라 예시 그림이에요.</p>
+        </div>
+        <figure class="poster" aria-hidden="true"><img src="./assets/posters/app.jpg" alt="" loading="lazy" decoding="async" /></figure>
+      </div>
+    </section>
+
+    <!-- 6 · 원칙 -->
+    <section class="chapter" id="privacy" data-chapter="privacy">
+      <div class="pin">
+        <div class="panel">
+          <p class="tag">원칙</p>
+          <h2>사진은<br />폰에 남아요</h2>
+          <ul class="rules">
+            <li>
+              <b>원본 사진은 올리지 않아요</b>
+              착장 사진을 가려내는 일은 폰 안에서 해요. 옷의 종류는 얼굴과 배경을 뺀 옷 부분만 보내 AI가 읽고, 읽고 나면 우리 서버에 남기지 않아요.
+            </li>
+            <li>
+              <b>정확한 위치는 서버로 보내지 않아요</b>
+              위치로는 내가 고른 동네만 우리 서버에 알려요. 사진을 찍은 날의 날씨는 폰이 날씨 서비스(Open-Meteo)에 직접 묻고, 이때 위치는 1km쯤으로 뭉개요.
+            </li>
+            <li>
+              <b>동의하기 전에는 아무것도 보내지 않아요</b>
+              설정에서 언제든 탈퇴하고 기록을 지울 수 있어요. 갤러리의 사진은 그대로 남아요.
+            </li>
+          </ul>
+        </div>
+        <figure class="poster" aria-hidden="true"><img src="./assets/posters/privacy.jpg" alt="" loading="lazy" decoding="async" /></figure>
+      </div>
+    </section>
+
+    <!-- 7 · 끝 -->
+    <section class="chapter chapter--end" id="end" data-chapter="end">
+      <div class="pin">
+        <div class="panel panel--center">
+          <h2>내일 아침 <span class="clock clock--big">07<span class="colon" aria-hidden="true"><i></i><i></i></span><span class="sr">:</span>30</span>,<br />알림 한 번이면 돼요</h2>
+          <p class="body">2027년 2월 중순, iOS와 Android에서 만나요.</p>
+          <div class="end-cta">
+            <button type="button" class="cta-btn" data-open-notify aria-haspopup="dialog" data-notify-cta>출시 알림 받기</button>
+            <p class="fine end-fine" data-notify-summary>앱이 열리면 이메일로 한 번 알려 드려요.</p>
+          </div>
+        </div>
+        <figure class="poster poster--end" aria-hidden="true"><img src="./assets/posters/end.jpg" alt="" loading="lazy" decoding="async" /></figure>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p><b>O:OD</b> · 오늘의 OOTD</p>
+    <p>카드 속 옷은 이미지 생성 AI로 만든 예시이고, 폰 화면 속 착장은 예시 그림이에요. 실제 앱은 내가 찍은 사진을 보여 줘요.</p>
+  </footer>
+
+  <dialog class="notify-dialog" id="notify-dialog" aria-labelledby="notify-title">
+    <div class="notify-box">
+      <div class="notify-head">
+        <p class="tag notify-tag">2027년 2월 중순 오픈</p>
+        <button type="button" class="notify-close" data-notify-close aria-label="알림 신청 창 닫기">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <div data-notify-view="form">
+        <h2 class="notify-title" id="notify-title" tabindex="-1">오픈할 때 알려 드릴게요</h2>
+        <p class="notify-lead" data-notify-lead>앱이 열리면 등록한 이메일로 한 번 안내해 드려요. 광고 메일은 보내지 않아요.</p>
+
+        <form class="notify-form" data-notify-form novalidate>
+          <fieldset class="os-pick">
+            <legend class="field-label">쓰시는 기기</legend>
+            <div class="os-options">
+              <label class="os-opt">
+                <input type="radio" name="platform" value="ios" />
+                <span>iOS</span>
+              </label>
+              <label class="os-opt">
+                <input type="radio" name="platform" value="android" />
+                <span>Android</span>
+              </label>
+              <label class="os-opt">
+                <input type="radio" name="platform" value="both" checked />
+                <span>둘 다</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="field" data-notify-signup-only>
+            <label class="field-label" for="notify-email">이메일 주소</label>
+            <input
+              id="notify-email"
+              name="email"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              placeholder="name@example.com"
+              maxlength="254"
+              required
+            />
+          </div>
+
+          <div class="hp" aria-hidden="true">
+            <label for="notify-hp-extra">비워 두세요</label>
+            <input id="notify-hp-extra" name="ood_hp_extra" type="text" tabindex="-1" autocomplete="new-password" />
+          </div>
+
+          <div class="consent-box" data-notify-signup-only>
+            <label class="consent-check" for="notify-consent">
+              <input id="notify-consent" name="consent" type="checkbox" required />
+              <span>[필수] 만 14세 이상이며, 출시 알림 발송을 위한 개인정보 수집·이용에 동의해요</span>
+            </label>
+            <details class="consent-detail">
+              <summary>수집 항목 · 보유 기간 보기</summary>
+              <ul>
+                <li><b>수집 항목</b> 이메일 주소, 선택한 기기(iOS · Android)</li>
+                <li><b>수집 목적</b> O:OD 앱 출시(오픈) 알림 1회 발송</li>
+                <li><b>보유 기간 · 철회</b> 출시 알림 발송 완료 후 즉시 파기해요. 신청한 브라우저에서 언제든 신청을 취소해 삭제할 수 있어요.</li>
+                <li><b>거부 권리</b> 동의를 거부할 수 있으며, 거부 시 출시 알림을 신청할 수 없어요.</li>
+              </ul>
+            </details>
+          </div>
+
+          <p class="notify-msg" data-notify-msg role="status" aria-live="polite" hidden></p>
+
+          <div class="notify-actions">
+            <button type="submit" class="cta-btn cta-btn--full" data-notify-submit>출시 알림 신청하기</button>
+            <button type="button" class="notify-sub-btn" data-notify-back hidden>이전으로 돌아가기</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="notify-done" data-notify-view="done" hidden>
+        <h2 class="notify-title" id="notify-done-title" tabindex="-1">출시 알림을 신청했어요</h2>
+        <p class="notify-lead">2027년 2월 중순 앱이 열리면 가장 먼저 알려 드릴게요.</p>
+        <div class="notify-card">
+          <b data-done-handle></b>
+          <span data-done-platform></span>
+        </div>
+        <p class="notify-msg" data-done-msg role="status" aria-live="polite" hidden></p>
+        <div class="notify-done-actions">
+          <button type="button" class="notify-secondary-btn" data-notify-edit>기기 변경</button>
+          <button type="button" class="notify-danger-btn" data-notify-cancel>신청 취소 · 기록 삭제</button>
+          <button type="button" class="notify-sub-btn" data-notify-close>닫기</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
