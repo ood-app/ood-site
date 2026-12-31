@@ -8,10 +8,7 @@ on:
       - "tools/site/check_site.py"
       - ".github/workflows/pages.yml"
   pull_request:
-    paths:
-      - "site/**"
-      - "tools/site/check_site.py"
-      - ".github/workflows/pages.yml"
+    branches: [main]
   workflow_dispatch:
 
 permissions:
